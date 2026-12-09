@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nomad KG — Путешествия по Кыргызстану</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand" id="brandLogo">
+        <span class="brand-mark">KG</span>
+        <span class="brand-name">Nomad KG</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Основная навигация">
+        <a href="#tours" data-i18n="navTours">Туры</a>
+        <a href="#cars" data-i18n="navCars">Авто</a>
+        <a href="#map-section" data-i18n="navMap">Карта</a>
+      </nav>
+
+      <div class="controls">
+        <select id="langSelect" aria-label="Язык">
+          <option value="ru">RU</option>
+          <option value="kyr">KYR</option>
+          <option value="en">EN</option>
+        </select>
+
+        <select id="currencySelect" aria-label="Валюта">
+          <option value="USD">USD</option>
+          <option value="KGS">KGS</option>
+          <option value="EUR">EUR</option>
+          <option value="RUB">RUB</option>
+        </select>
+
+        <button type="button" id="loginBtn" class="btn btn-primary" data-i18n="loginBtn">
+          Войти
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow" data-i18n="heroEyebrow">Тянь-Шань • Памир-Алай • Кочевой дух</span>
+          <h1 data-i18n="heroTitle">Откройте горный Кыргызстан в своём ритме</h1>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">
+            Авторские маршруты к высокогорным озёрам и надёжные внедорожники 4x4 с мгновенным бронированием.
+          </p>
+          <div class="hero-actions">
+            <a href="#tours" class="btn btn-primary" data-i18n="exploreTours">Смотреть туры</a>
+            <a href="#cars" class="btn btn-secondary" data-i18n="exploreCars">Выбрать авто</a>
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-card">
+            <strong id="totalBookingsStat">0</strong>
+            <span data-i18n="statBookings">Оформлено броней</span>
+          </div>
+          <div class="stat-card">
+            <strong>3 016 м</strong>
+            <span data-i18n="statAltitude">Высота озера Сон-Куль</span>
+          </div>
+          <div class="stat-card">
+            <strong>4x4</strong>
+            <span data-i18n="statFleet">Автопарк для горных дорог</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="map-section" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="mapSectionTitle">Карта ключевых точек</h2>
+            <p data-i18n="mapSectionSubtitle">
+              Нажмите на Иссык-Куль, Ала-Арчу или Сон-Куль, чтобы обновить координаты и описание.
+            </p>
+          </div>
+          <div class="spot-tabs" role="tablist" aria-label="Ключевые точки">
+            <button type="button" class="spot-tab active" data-spot="issyk-kul" data-i18n="spotIssykKul">
+              Иссык-Куль
+            </button>
+            <button type="button" class="spot-tab" data-spot="ala-archa" data-i18n="spotAlaArcha">
+              Ала-Арча
+            </button>
+            <button type="button" class="spot-tab" data-spot="song-kul" data-i18n="spotSongKul">
+              Сон-Куль
+            </button>
+          </div>
+        </div>
+
+        <div class="map-layout">
+          <div class="map-frame">
+            <div id="leafletMap" class="leaflet-box"></div>
+          </div>
+
+          <aside class="spot-info-card" aria-live="polite">
+            <div class="spot-badge" id="spotAltitude">1 607 м</div>
+            <h3 id="spotTitle">Иссык-Куль</h3>
+            <div class="coords-box">
+              <span data-i18n="coordsLabel">Координаты:</span>
+              <code id="spotCoords">42.4440° N, 77.2110° E</code>
+            </div>
+            <p id="spotDescription"></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="tours" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="toursTitle">Популярные туры</h2>
+            <p data-i18n="toursSubtitle">Проверенные маршруты с местными гидами и прозрачной ценой.</p>
+          </div>
+        </div>
+        <div id="toursGrid" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <section id="cars" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="carsTitle">Аренда авто</h2>
+            <p data-i18n="carsSubtitle">Внедорожники и кроссоверы для поездок по озёрам и перевалам.</p>
+          </div>
+        </div>
+        <div id="carsGrid" class="cards-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="bookingModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="closeBookingModal" aria-label="Закрыть">&times;</button>
+      <h3 id="bookingModalTitle" data-i18n="bookingModalTitle">Оформление брони</h3>
+      <p id="bookingItemSummary" class="modal-subtitle"></p>
+
+      <form id="bookingForm" class="stack-form">
+        <label>
+          <span data-i18n="fieldName">Ваше имя</span>
+          <input type="text" id="bookingName" required placeholder="Айбек Токтосунов" />
+        </label>
+        <label>
+          <span data-i18n="fieldEmail">Электронная почта</span>
+          <input type="email" id="bookingEmail" required placeholder="traveler@example.com" />
+        </label>
+        <label>
+          <span id="bookingQtyLabel" data-i18n="fieldGuests">Количество гостей</span>
+          <input type="number" id="bookingQty" min="1" max="20" value="2" required />
+        </label>
+        <div class="booking-total-row">
+          <span data-i18n="bookingTotal">Итого:</span>
+          <strong id="bookingTotalPrice">$0</strong>
+        </div>
+        <button type="submit" class="btn btn-primary full-width" data-i18n="confirmBooking">
+          Подтвердить бронь
+        </button>
+        <div id="bookingFeedback" class="feedback-msg hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authBrandTitle">
+    <div class="modal-card ig-modal">
+      <button type="button" class="modal-close" id="closeAuthModal" aria-label="Закрыть">&times;</button>
+
+      <div class="ig-header">
+        <div class="ig-logo">Nomad KG</div>
+        <p id="authBrandTitle" class="ig-caption" data-i18n="igCaption">
+          Войдите, чтобы сохранять маршруты и бронирования
+        </p>
+      </div>
+
+      <form id="authForm" class="stack-form">
+        <input
+          type="email"
+          id="authEmail"
+          class="ig-input"
+          required
+          autocomplete="email"
+          placeholder="Email / Электронная почта"
+        />
+
+        <div id="passwordModeBox" class="ig-mode-box">
+          <input
+            type="password"
+            id="authPassword"
+            class="ig-input"
+            minlength="6"
+            autocomplete="current-password"
+            placeholder="Пароль (минимум 6 символов)"
+          />
+          <button type="button" id="sendPasswordBtn" class="btn btn-primary full-width ig-btn" data-i18n="sendPasswordBtn">
+            Отправить пароль
+          </button>
+        </div>
+
+        <div id="codeModeBox" class="ig-mode-box hidden">
+          <button type="button" id="sendCodeBtn" class="btn btn-secondary full-width ig-btn" data-i18n="sendCodeBtn">
+            Отправить код
+          </button>
+
+          <div id="codeVerifyRow" class="code-verify-row hidden">
+            <input
+              type="text"
+              id="authCodeInput"
+              class="ig-input code-input"
+              inputmode="numeric"
+              maxlength="6"
+              pattern="\d{6}"
+              placeholder="6-значный код"
+            />
+            <button type="button" id="verifyCodeBtn" class="btn btn-primary ig-btn" data-i18n="verifyCodeBtn">
+              Войти по коду
+            </button>
+          </div>
+        </div>
+
+        <div class="ig-mode-switch">
+          <button type="button" id="switchToCodeBtn" class="link-btn" data-i18n="switchToCode">
+            Вход по 6-значному коду
+          </button>
+          <span class="dot-sep">•</span>
+          <button type="button" id="switchToPasswordBtn" class="link-btn hidden" data-i18n="switchToPassword">
+            Вход по паролю
+          </button>
+        </div>
+
+        <div class="ig-divider">
+          <span data-i18n="orDivider">ИЛИ</span>
+        </div>
+
+        <div id="googleGsiContainer" class="google-gsi-wrap"></div>
+        <button type="button" id="googleAuthBtn" class="btn google-btn full-width">
+          <svg class="google-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.54-1.14 2.85-2.4 3.72v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.21z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span data-i18n="googleAuthBtn">Авторизация через Google</span>
+        </button>
+
+        <div id="authFeedback" class="feedback-msg hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="googleAccountChooser" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card google-chooser-card">
+      <button type="button" class="modal-close" id="closeGoogleChooser" aria-label="Закрыть">&times;</button>
+      <h3>Выберите аккаунт Google</h3>
+      <p class="modal-subtitle">Продолжить вход в Nomad KG</p>
+      <div class="google-accounts-list">
+        <button type="button" class="google-account-item" data-g-email="aibek.nomad@gmail.com" data-g-name="Айбек Токтосунов">
+          <span class="g-avatar">А</span>
+          <span>
+            <strong>Айбек Токтосунов</strong>
+            <small>aibek.nomad@gmail.com</small>
+          </span>
+        </button>
+        <button type="button" class="google-account-item" data-g-email="elena.traveler@gmail.com" data-g-name="Елена Соколова">
+          <span class="g-avatar g-avatar-alt">Е</span>
+          <span>
+            <strong>Елена Соколова</strong>
+            <small>elena.traveler@gmail.com</small>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="/app.js"></script>
+</body>
+</html>
